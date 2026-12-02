@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Python 3.14\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 22:46+0000\n"
+"POT-Creation-Date: 2026-12-02 12:52+0000\n"
 "PO-Revision-Date: 2026-05-08 17:19+0000\n"
 "Last-Translator: Rafael Fontenelle <rffontenelle@gmail.com>, 2026\n"
 "Language-Team: Chinese (China) (https://app.transifex.com/python-doc/teams/5390/zh_CN/)\n"
@@ -367,11 +367,22 @@ msgstr ""
 
 #: ../../using/ios.rst:190
 msgid ""
+"Create folders to store your third-party dependencies (e.g., packages you've"
+" installed from PyPI). You'll need a separate dependencies folder for iOS "
+"devices and iOS simulators. In the following instructions, we'll assume "
+"you've used folders named ``app_packages.iphoneos`` and "
+"``app_packages.iphonesimulator``, located in the root of your project; you "
+"can use any other location by adjusting paths as needed. These folders "
+"*should not* be associated with the app target."
+msgstr ""
+
+#: ../../using/ios.rst:198
+msgid ""
 "Select the app target by selecting the root node of your Xcode project, then"
 " the target name in the sidebar that appears."
 msgstr "通过选择你的 Xcode 项目的根节点来选择 app 目标，然后在边栏中出现的目标名称进行选择。"
 
-#: ../../using/ios.rst:193
+#: ../../using/ios.rst:201
 msgid ""
 "In the \"General\" settings, under \"Frameworks, Libraries and Embedded "
 "Content\", add ``Python.xcframework``, with \"Embed & Sign\" selected."
@@ -379,44 +390,44 @@ msgstr ""
 "在 \"General\" 设置中，在 \"Frameworks, Libraries and Embedded Content\" 之下，添加 "
 "``Python.xcframework``，并选中 \"Embed & Sign\"。"
 
-#: ../../using/ios.rst:196
+#: ../../using/ios.rst:204
 msgid "In the \"Build Settings\" tab, modify the following:"
 msgstr "在\"构建设置\"选项卡中，修改以下内容："
 
-#: ../../using/ios.rst:198
+#: ../../using/ios.rst:206
 msgid "Build Options"
 msgstr "构建选项"
 
-#: ../../using/ios.rst:200
+#: ../../using/ios.rst:208
 msgid "User Script Sandboxing: No"
 msgstr "用户脚本沙盒：否"
 
-#: ../../using/ios.rst:201
+#: ../../using/ios.rst:209
 msgid "Enable Testability: Yes"
 msgstr "启用可测试性：是"
 
-#: ../../using/ios.rst:203
+#: ../../using/ios.rst:211
 msgid "Search Paths"
 msgstr "搜索路径"
 
-#: ../../using/ios.rst:205
+#: ../../using/ios.rst:213
 msgid "Framework Search Paths: ``$(PROJECT_DIR)``"
 msgstr "框架搜索路径： ``$(PROJECT_DIR)``"
 
-#: ../../using/ios.rst:206
+#: ../../using/ios.rst:214
 msgid ""
 "Header Search Paths: ``\"$(BUILT_PRODUCTS_DIR)/Python.framework/Headers\"``"
 msgstr "头文件搜索路径： ``\"$(BUILT_PRODUCTS_DIR)/Python.framework/Headers\"``"
 
-#: ../../using/ios.rst:208
+#: ../../using/ios.rst:216
 msgid "Apple Clang - Warnings - All languages"
 msgstr "Apple Clang - 警告 - 所有语言"
 
-#: ../../using/ios.rst:210
+#: ../../using/ios.rst:218
 msgid "Quoted Include In Framework Header: No"
 msgstr "引用包含在框架头文件中：否"
 
-#: ../../using/ios.rst:212
+#: ../../using/ios.rst:220
 msgid ""
 "Add a build step that processes the Python standard library, and your own "
 "Python binary dependencies. In the \"Build Phases\" tab, add a new \"Run "
@@ -430,123 +441,80 @@ msgstr ""
 " 构建步骤。 将该步骤命名为 \"Process Python libraries\"，取消 \"Based on dependency "
 "analysis\" 复选框，并将脚本内容设为："
 
-#: ../../using/ios.rst:219
+#: ../../using/ios.rst:227
 msgid ""
 "set -e\n"
 "source \"$PROJECT_DIR/Python.xcframework/build/utils.sh\"\n"
-"install_python Python.xcframework app"
+"install_python Python.xcframework app\n"
+"if [ \"$EFFECTIVE_PLATFORM_NAME\" = \"-iphonesimulator\" ]; then\n"
+"  APP_PACKAGES_DIR=\"$PROJECT_DIR/app_packages.iphonesimulator/\"\n"
+"else\n"
+"  APP_PACKAGES_DIR=\"$PROJECT_DIR/app_packages.iphoneos/\"\n"
+"fi\n"
+"rsync -au --delete \"$APP_PACKAGES_DIR\" \"$CODESIGNING_FOLDER_PATH/app_packages\"\n"
+"install_site_packages Python.xcframework app_packages"
 msgstr ""
 
-#: ../../using/ios.rst:225
+#: ../../using/ios.rst:240
 msgid ""
 "If you have placed your XCframework somewhere other than the root of your "
 "project, modify the path to the first argument."
 msgstr "如果你把你的 XCframework 放在你的项目根目录以外的某处，则修改第一个参数对应的路径。"
 
-#: ../../using/ios.rst:228
+#: ../../using/ios.rst:243
 msgid ""
 "Add Objective C code to initialize and use a Python interpreter in embedded "
 "mode. You should ensure that:"
 msgstr "添加 Objective C 代码来初始化并使用嵌入模式的 Python 解释器。 你应当确保："
 
-#: ../../using/ios.rst:231
+#: ../../using/ios.rst:246
 msgid "UTF-8 mode (:c:member:`PyPreConfig.utf8_mode`) is *enabled*;"
 msgstr "UTF-8 模式 (:c:member:`PyPreConfig.utf8_mode`) *已启用*;"
 
-#: ../../using/ios.rst:232
+#: ../../using/ios.rst:247
 msgid "Buffered stdio (:c:member:`PyConfig.buffered_stdio`) is *disabled*;"
 msgstr "带缓冲的 stdio (:c:member:`PyConfig.buffered_stdio`) *已禁用*;"
 
-#: ../../using/ios.rst:233
+#: ../../using/ios.rst:248
 msgid "Writing bytecode (:c:member:`PyConfig.write_bytecode`) is *disabled*;"
 msgstr "写入字节码 (:c:member:`PyConfig.write_bytecode`) *已禁用*;"
 
-#: ../../using/ios.rst:234
+#: ../../using/ios.rst:249
 msgid ""
 "Signal handlers (:c:member:`PyConfig.install_signal_handlers`) are "
 "*enabled*;"
 msgstr "信号处理器 (:c:member:`PyConfig.install_signal_handlers`) *已启用*;"
 
-#: ../../using/ios.rst:235
+#: ../../using/ios.rst:250
 msgid ""
 "System logging (:c:member:`PyConfig.use_system_logger`) is *enabled* "
 "(optional, but strongly recommended; this is enabled by default);"
 msgstr ""
 "系统日志记录 (:c:member:`PyConfig.use_system_logger`) *已启用* (可选项，但强烈建议启用；默认是启用的);"
 
-#: ../../using/ios.rst:237
+#: ../../using/ios.rst:252
 msgid ""
-":envvar:`PYTHONHOME` for the interpreter is configured to point at the "
-"``python`` subfolder of your app's bundle; and"
-msgstr "用于解释器的 :envvar:`PYTHONHOME` 将被配置为指向你的 app 捆绑包的 ``python`` 子文件夹；并且"
+"The interpreter's home direectory (:c:member:`PyConfig.home`) is configured "
+"to point at the ``python`` subfolder of your app's bundle; and"
+msgstr ""
 
-#: ../../using/ios.rst:239
-msgid "The :envvar:`PYTHONPATH` for the interpreter includes:"
-msgstr "用于解释器的 :envvar:`PYTHONPATH` 包括："
-
-#: ../../using/ios.rst:241
-msgid "the ``python/lib/python3.X`` subfolder of your app's bundle,"
-msgstr "你的 app 的封包的 ``python/lib/python3.X`` 子文件夹，"
-
-#: ../../using/ios.rst:242
+#: ../../using/ios.rst:254
 msgid ""
-"the ``python/lib/python3.X/lib-dynload`` subfolder of your app's bundle, and"
-msgstr "你的 app 的封包的 ``python/lib/python3.X/lib-dynload`` 子文件夹，以及"
+"The interpreter's module search paths (:c:member:`PyConfig.home`) includes "
+"the ``app`` subfolder of your app's bundle."
+msgstr ""
 
-#: ../../using/ios.rst:243
-msgid "the ``app`` subfolder of your app's bundle"
-msgstr "你的 app 的封包的 ``app`` 子文件夹"
-
-#: ../../using/ios.rst:245
+#: ../../using/ios.rst:257
 msgid ""
 "Your app's bundle location can be determined using ``[[NSBundle mainBundle] "
 "resourcePath]``."
 msgstr "你的 app 捆绑包的位置可使用 ``[[NSBundle mainBundle] resourcePath]`` 来确定。"
 
-#: ../../using/ios.rst:248
-msgid ""
-"Steps 7 and 8 of these instructions assume that you have a single folder of "
-"pure Python application code, named ``app``. If you have third-party binary "
-"modules in your app, some additional steps will be required:"
-msgstr ""
-"这些说明的步骤 7 和 8 均假定你有一个单独的纯 Python 应用程序代码文件夹，其名称为 ``app``。 如果你的 app "
-"中还有第三方二进制模块，则还需要一些额外的步骤："
-
-#: ../../using/ios.rst:252
-msgid ""
-"You need to ensure that any folders containing third-party binaries are "
-"either associated with the app target, or are explicitly copied as part of "
-"step 7. Step 7 should also purge any binaries that are not appropriate for "
-"the platform a specific build is targeting (i.e., delete any device binaries"
-" if you're building an app targeting the simulator)."
-msgstr ""
-"你需要确保任何包含第三方二进制文件的文件夹均已关联到 app 目标，或是已作为第 7 步的一部分被显式地拷贝。 第 7 "
-"步还应当清理任何对于特定构建目标的平台来说不适用的二进制文件（即当你要构建以该模拟器为目标的 app 就应删除任何设备二进制文件）。"
-
-#: ../../using/ios.rst:258
-msgid ""
-"If you're using a separate folder for third-party packages, ensure that "
-"folder is added to the end of the call to ``install_python`` in step 7, and "
-"as part of the :envvar:`PYTHONPATH` configuration in step 8."
-msgstr ""
-"如果你为第三方包使用了单独的文件夹，请确保该文件夹已在第 7 步添加到对 ``install_python`` 的调用结束的位置，并被作为第 8 步中 "
-":envvar:`PYTHONPATH` 配置的一部分。"
-
-#: ../../using/ios.rst:262
-msgid ""
-"If any of the folders that contain third-party packages will contain "
-"``.pth`` files, you should add that folder as a *site directory* (using "
-":meth:`site.addsitedir`), rather than adding to :envvar:`PYTHONPATH` or "
-":attr:`sys.path` directly."
-msgstr ""
-"如果有任何包含第三方包的文件夹包含了 ``.pth`` 文件，你应当将该文件夹添加为 *site 目录* (使用 "
-":meth:`site.addsitedir`)，而不是直接添加到 :envvar:`PYTHONPATH` 或 :attr:`sys.path`。"
-
-#: ../../using/ios.rst:268
+#: ../../using/ios.rst:261
 msgid "Testing a Python package"
 msgstr "测试 Python 软件包"
 
-#: ../../using/ios.rst:270
+#: ../../using/ios.rst:263
 msgid ""
 "The CPython source tree contains :source:`a testbed project "
 "<Apple/iOS/testbed>` that is used to run the CPython test suite on the iOS "
@@ -556,7 +524,7 @@ msgstr ""
 "CPython 源码树包含一个 :source:`testbed 项目 <Apple/iOS/testbed>` 用于在 iOS 模拟器上运行 "
 "CPython 测试套件。 这个 testbed 还可被用作在 iOS 上运行你的 Python 库的测试套件的 testbed 项目。"
 
-#: ../../using/ios.rst:274
+#: ../../using/ios.rst:267
 msgid ""
 "After building or obtaining an iOS XCFramework (see "
 ":source:`Apple/iOS/README.md` for details), create a clone of the Python iOS"
@@ -566,7 +534,7 @@ msgstr ""
 "在构建或获取 iOS XCFramework (请参阅 :source:`Apple/iOS/README.md` 了解详情) 之后，创建一个 "
 "Python iOS testbed 项目的克隆。 如果你使用了 ``Apple`` 构建脚本来构建 XCframework，你可以运行："
 
-#: ../../using/ios.rst:278
+#: ../../using/ios.rst:271
 msgid ""
 "$ python cross-build/iOS/testbed clone --app <path/to/module1> --app "
 "<path/to/module2> app-testbed"
@@ -574,11 +542,11 @@ msgstr ""
 "$ python cross-build/iOS/testbed clone --app <path/to/module1> --app "
 "<path/to/module2> app-testbed"
 
-#: ../../using/ios.rst:282
+#: ../../using/ios.rst:275
 msgid "Or, if you've sourced your own XCframework, by running:"
 msgstr "或者，如果你引入了你自己的 XCframework，通过运行："
 
-#: ../../using/ios.rst:284
+#: ../../using/ios.rst:277
 msgid ""
 "$ python Apple/testbed clone --platform iOS --framework "
 "<path/to/Python.xcframework> --app <path/to/module1> --app <path/to/module2>"
@@ -588,7 +556,7 @@ msgstr ""
 "<path/to/Python.xcframework> --app <path/to/module1> --app <path/to/module2>"
 " app-testbed"
 
-#: ../../using/ios.rst:288
+#: ../../using/ios.rst:281
 msgid ""
 "Any folders specified with the ``--app`` flag will be copied into the cloned"
 " testbed project. The resulting testbed will be created in the ``app-"
@@ -603,7 +571,7 @@ msgstr ""
 "如果你的项目还有额外的依赖项，它们可以被安装到 ``app-testbed/Testbed/app_packages`` 文件夹中（使用 ``pip "
 "install --target app-testbed/Testbed/app_packages`` 或类似的命令）。"
 
-#: ../../using/ios.rst:295
+#: ../../using/ios.rst:288
 msgid ""
 "You can then use the ``app-testbed`` folder to run the test suite for your "
 "app, For example, if ``module1.tests`` was the entry point to your test "
@@ -612,11 +580,11 @@ msgstr ""
 "你可以随后使用 ``app-testbed`` 文件夹来运行你的 app 的测试套件，举例来说，如果 ``module1.tests`` "
 "是你的测试套件的入口点，你可以运行："
 
-#: ../../using/ios.rst:299
+#: ../../using/ios.rst:292
 msgid "$ python app-testbed run -- module1.tests"
 msgstr "$ python app-testbed run -- module1.tests"
 
-#: ../../using/ios.rst:303
+#: ../../using/ios.rst:296
 msgid ""
 "This is the equivalent of running ``python -m module1.tests`` on a desktop "
 "Python build. Any arguments after the ``--`` will be passed to the testbed "
@@ -625,20 +593,20 @@ msgstr ""
 "这相当于在桌面 Python 构建版上运行 ``python -m module1.tests``。 任何在 ``--`` 之后的参数都将被传给 "
 "testbed 就像它们是桌面机上 ``python -m`` 的参数那样。"
 
-#: ../../using/ios.rst:307
+#: ../../using/ios.rst:300
 msgid "You can also open the testbed project in Xcode by running:"
 msgstr "你还可以通过运行以下命令在 Xcode 中打开这个 testbed 项目："
 
-#: ../../using/ios.rst:309
+#: ../../using/ios.rst:302
 msgid "$ open app-testbed/iOSTestbed.xcodeproj"
 msgstr "$ open app-testbed/iOSTestbed.xcodeproj"
 
-#: ../../using/ios.rst:313
+#: ../../using/ios.rst:306
 msgid ""
 "This will allow you to use the full Xcode suite of tools for debugging."
 msgstr "这将允许你使用完整的 Xcode 工具套件进行调试。"
 
-#: ../../using/ios.rst:315
+#: ../../using/ios.rst:308
 msgid ""
 "The arguments used to run the test suite are defined as part of the test "
 "plan. To modify the test plan, select the test plan node of the project tree"
@@ -648,7 +616,7 @@ msgid ""
 msgstr ""
 "用于运行测试套件的参数是在测试计划中定义的。要修改测试计划，请选择项目树中的测试计划节点（它应该是根节点的第一个子节点），然后选择\"配置\"选项卡。修改\"启动时传递的参数\"值即可更改测试参数。"
 
-#: ../../using/ios.rst:321
+#: ../../using/ios.rst:314
 msgid ""
 "The test plan also disables parallel testing, and specifies the use of the "
 "``Testbed.lldbinit`` file for providing configuration of the debugger. The "
@@ -658,11 +626,11 @@ msgstr ""
 "该测试计划还会禁用并行测试，并指定使用 ``Testbed.lldbinit`` 文件来提供调试器配置。 默认的调试器配置会禁用在 "
 "``SIGINT``, ``SIGUSR1``, ``SIGUSR2`` 和 ``SIGXFSZ`` 信号上的自动断点。"
 
-#: ../../using/ios.rst:327
+#: ../../using/ios.rst:320
 msgid "App Store Compliance"
 msgstr "App Store 合规性"
 
-#: ../../using/ios.rst:329
+#: ../../using/ios.rst:322
 msgid ""
 "The only mechanism for distributing apps to third-party iOS devices is to "
 "submit the app to the iOS App Store; apps submitted for distribution must "
@@ -674,11 +642,11 @@ msgstr ""
 "将 app 发布到第三方 iOS 设备的唯一机制是将 app 提交到 iOS App Store；提交发布的 app 必须通过 Apple 的 app "
 "审核进程。 此进程包括一组在所提交的应用程序包中自动检查有问题代码的验证规则。 有一些步骤必须被执行以确保你的 app 能够通过这些验证步骤。"
 
-#: ../../using/ios.rst:337
+#: ../../using/ios.rst:330
 msgid "Incompatible code in the standard library"
 msgstr "标准库中的不兼容代码"
 
-#: ../../using/ios.rst:339
+#: ../../using/ios.rst:332
 msgid ""
 "The Python standard library contains some code that is known to violate "
 "these automated rules. While these violations appear to be false positives, "
@@ -688,7 +656,7 @@ msgstr ""
 "Python 标准库包含了一些已知会违反这些自动规则的代码。 虽然这些违规情况看来是属于误报，但 Apple 的审核规则是不可挑战的；因此，有必要修改 "
 "Python 标准库以便 app 能够通过 App Store 的审核。"
 
-#: ../../using/ios.rst:344
+#: ../../using/ios.rst:337
 msgid ""
 "The Python source tree contains :source:`a patch file <Mac/Resources/app-"
 "store-compliance.patch>` that will remove all code that is known to cause "
@@ -698,11 +666,11 @@ msgstr ""
 "Python 源代码树包含 :source:`一个补丁文件 <Mac/Resources/app-store-compliance.patch>` "
 "可移除所有已知的会导致 App Store 审核过程出现问题的代码。 这个补丁会在针对 iOS 进行构建时自动应用。"
 
-#: ../../using/ios.rst:350
+#: ../../using/ios.rst:343
 msgid "Privacy manifests"
 msgstr "隐私声明"
 
-#: ../../using/ios.rst:352
+#: ../../using/ios.rst:345
 msgid ""
 "In April 2025, Apple introduced a requirement for `certain third-party "
 "libraries to provide a Privacy Manifest "
@@ -716,7 +684,7 @@ msgstr ""
 "因此，如果你有使用了某个受影响库的二进制模块，你必须针对该库提供一个 ``.xcprivacy`` 文件。 OpenSSL "
 "就是受此要求影响的库，但还有其他的库也是如此。"
 
-#: ../../using/ios.rst:359
+#: ../../using/ios.rst:352
 msgid ""
 "If you produce a binary module named ``mymodule.so``, and use you the Xcode "
 "build script described in step 7 above, you can place a "
