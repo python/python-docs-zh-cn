@@ -73,6 +73,8 @@ msgid ""
 "verifies that the server hostname matches its certificate when the caller "
 "specifies *ca_certs*."
 msgstr ""
+":cve:`2026-19552`, :gh:`161503`: 当调用者指定 *ca_certs* "
+"时，:func:`ssl.get_server_certificate` 现在会验证服务器主机名与其证书匹配。"
 
 #: ../NEWS:19
 msgid ""
@@ -181,6 +183,9 @@ msgid ""
 "unregisters a codec search function. Patch by Christian Aurich Zanettini "
 "Martins."
 msgstr ""
+":gh:`159399`: 修复 :term:`free-threaded build` 中 :func:`codecs.encode` 和 "
+":func:`codecs.decode` 的崩溃：当另一个线程同时注销编解码器搜索函数时会发生该崩溃。补丁由 Christian Aurich "
+"Zanettini Martins 提供。"
 
 #: ../NEWS:51
 msgid ""
@@ -196,6 +201,7 @@ msgid ""
 ":gh:`154044`: Fix a data race on a descriptor's ``__qualname__`` cache in "
 "the :term:`free-threaded build`."
 msgstr ""
+":gh:`154044`: 修复 :term:`free-threaded build` 中描述符 ``__qualname__`` 缓存上的数据竞态。"
 
 #: ../NEWS:58
 msgid ""
@@ -264,12 +270,16 @@ msgid ""
 ":gh:`163860`: Fix :meth:`asyncio.Runner.close` to release its embedded "
 ":class:`contextvars.Context`."
 msgstr ""
+":gh:`163860`: 修复 :meth:`asyncio.Runner.close`，使其释放其内嵌的 "
+":class:`contextvars.Context`。"
 
 #: ../NEWS:71
 msgid ""
 ":gh:`108931`: Fix :meth:`http.cookiejar.CookieJar.extract_cookies` not "
 "clearing expired cookies stored without a leading dot in their domain."
 msgstr ""
+":gh:`108931`: 修复 :meth:`http.cookiejar.CookieJar.extract_cookies` "
+"未清除其域中不带前导点存储的过期 cookie 的问题。"
 
 #: ../NEWS:74
 msgid ""
@@ -395,6 +405,9 @@ msgid ""
 "exited child when another thread is blocked in "
 ":meth:`~subprocess.Popen.wait` on POSIX platforms with :func:`os.waitid`."
 msgstr ""
+":gh:`127050`: 修复在提供 :func:`os.waitid` 的 POSIX 平台上，当另一个线程阻塞在 "
+":meth:`~subprocess.Popen.wait` 中时，:meth:`subprocess.Popen.poll` 对已退出子进程返回 "
+"``None`` 的问题。"
 
 #: ../NEWS:133
 msgid ""
@@ -403,6 +416,9 @@ msgid ""
 "when the pidfd or kqueue fast path reports an exit but the first non-"
 "blocking ``waitpid()`` cannot reap the child yet."
 msgstr ""
+":gh:`162438`: 修复当 pidfd 或 kqueue 快速路径报告子进程已退出，但第一次非阻塞 ``waitpid()`` "
+"尚无法回收该子进程时，:meth:`subprocess.Popen.wait` 过早引发 "
+":exc:`subprocess.TimeoutExpired` 并丢失子进程退出状态的问题。"
 
 #: ../NEWS:138
 msgid ""
@@ -421,6 +437,9 @@ msgid ""
 "annotations would succeed, especially in cases with large numbers of "
 "elements in globals."
 msgstr ""
+":gh:`161912`: 修复 :func:`annotationlib.call_annotate_function`：它现在会先使用 "
+"``Format.VALUE`` 调用注解函数，再尝试在伪造的全局变量上下文中调用该函数。在 ``VALUE`` "
+"注解能够成功的情况下，这种做法更快，尤其是在全局变量中包含大量元素时。"
 
 #: ../NEWS:147
 msgid ""
@@ -428,6 +447,8 @@ msgid ""
 ":meth:`~imaplib.IMAP4.append` command left its message literal pending, "
 "causing it to be sent with the subsequent command."
 msgstr ""
+":gh:`162010`: 修复 :mod:`imaplib` 中的一个问题：被拒绝的 :meth:`~imaplib.IMAP4.append` "
+"命令会使其消息字面量保持待处理状态，导致其随下一条命令一起发送。"
 
 #: ../NEWS:151
 msgid ""
@@ -448,6 +469,9 @@ msgid ""
 "than one stream was a pipe. The error is now raised in the caller. On all "
 "platforms, the pipe is now closed if reading from it fails."
 msgstr ""
+":gh:`158006`: 修复 Windows 上 :meth:`subprocess.Popen.communicate` "
+"在读取某个流失败时（例如出现 :exc:`UnicodeDecodeError`）为该流返回 ``None`` 的问题。当使用 *timeout* "
+"或不止一个流是管道时会出现此问题。现在错误会在调用方引发。在所有平台上，如果从管道读取失败，现在都会关闭该管道。"
 
 #: ../NEWS:162
 msgid ""
@@ -482,6 +506,9 @@ msgid ""
 "accepted socket is now closed and the error no longer stops the server from "
 "accepting new connections."
 msgstr ""
+":gh:`156365`: 修复 :mod:`asyncio` 中的套接字泄漏：当基于 proactor 的服务器（Windows "
+"上的默认事件循环）所接受的连接出现 ``protocol_factory()`` "
+"调用或传输创建失败时，会发生泄漏。现在会关闭已接受的套接字，并且该错误不会再阻止服务器接受新连接。"
 
 #: ../NEWS:180
 msgid ""
@@ -489,6 +516,8 @@ msgid ""
 ":func:`os.sendfile` on macOS, FreeBSD and DragonFly when arguments are "
 "invalid."
 msgstr ""
+":gh:`156287`: 修复 macOS、FreeBSD 和 DragonFly 上 :func:`os.sendfile` "
+"在参数无效时的内存泄漏和缓冲区导出泄漏。"
 
 #: ../NEWS:184
 msgid ""
@@ -506,7 +535,7 @@ msgstr ""
 msgid ""
 ":gh:`144424`: Fixed the cleanup of weakref objects created by "
 ":meth:`sqlite3.Connection.blobopen`."
-msgstr ""
+msgstr ":gh:`144424`: 修复了 :meth:`sqlite3.Connection.blobopen` 所创建弱引用对象的清理。"
 
 #: ../NEWS:192
 msgid ""
@@ -541,6 +570,8 @@ msgid ""
 ":exc:`~tarfile.ReadError` when opening a PAX format tar archive that "
 "contains only global headers and no regular members."
 msgstr ""
+":gh:`149578`: 修复 :func:`tarfile.open` 在打开仅包含全局标头而没有常规成员的 PAX 格式 tar 归档时因 "
+":exc:`~tarfile.ReadError` 而失败的问题。"
 
 #: ../NEWS:210 ../NEWS:281
 msgid ":gh:`67407`: Improve IDLE Find, Replace and Find in Files dialogs."
@@ -552,6 +583,9 @@ msgid ""
 " deleted arguments, including ``*args`` and ``**kwargs``, by displaying "
 "``<deleted>``. Patch by Ezio Melotti and Furkan Onder."
 msgstr ""
+":gh:`61448`: 修复 :func:`inspect.formatargvalues` 对已删除参数（包括 ``*args`` 和 "
+"``**kwargs``）引发 :exc:`KeyError` 的问题，改为显示 ``<deleted>``。补丁由 Ezio Melotti 和 "
+"Furkan Onder 提供。"
 
 #: ../NEWS:217 ../NEWS:1136 ../NEWS:2453 ../NEWS:2982 ../NEWS:3591
 #: ../NEWS:4166 ../NEWS:4533 ../NEWS:4851 ../NEWS:5642 ../NEWS:6301
@@ -658,6 +692,9 @@ msgid ""
 ":func:`!locale.setlocale` itself, and silently ignored when restoring a "
 "saved ``LC_ALL`` value."
 msgstr ""
+":gh:`163803`: 修复 Windows 上 :func:`locale.setlocale` 对包含非 ASCII "
+"字符的区域设置名称（例如土耳其语 Windows 的默认区域设置 ``Turkish_Türkiye.1254``）的处理。此类名称即使是由 "
+":func:`!locale.setlocale` 自身返回的也会被拒绝，并且在恢复已保存的 ``LC_ALL`` 值时会被静默忽略。"
 
 #: ../NEWS:243
 msgid ""
@@ -666,6 +703,8 @@ msgid ""
 "one was, when the parent has no standard streams (for example, under "
 ":program:`pythonw.exe`)."
 msgstr ""
+":gh:`128424`: 修复 Windows 上 :class:`subprocess.Popen` 的子进程在其父进程没有标准流（例如在 "
+":program:`pythonw.exe` 下）时，无法写入一个未重定向的标准流（而另一个标准流已重定向）的问题。"
 
 #: ../NEWS:249 ../NEWS:1312 ../NEWS:2554 ../NEWS:3023 ../NEWS:4220
 #: ../NEWS:4564 ../NEWS:5724 ../NEWS:7108 ../NEWS:10545 ../NEWS:11865
@@ -768,6 +807,7 @@ msgid ""
 ":gh:`163684`: :c:macro:`Py_ARRAY_LENGTH` is now a constant expression "
 "according to the C standard, so it can be used to initialize static objects."
 msgstr ""
+":gh:`163684`: 根据 C 标准，:c:macro:`Py_ARRAY_LENGTH` 现在是常量表达式，因此可用于初始化静态对象。"
 
 #: ../NEWS:290
 msgid ""
