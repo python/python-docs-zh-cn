@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Python 3.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 18:45+0000\n"
+"POT-Creation-Date: 2026-12-19 17:59+0000\n"
 "PO-Revision-Date: 2026-09-13 17:09+0000\n"
 "Last-Translator: Rafael Fontenelle <rffontenelle@gmail.com>, 2026\n"
 "Language-Team: Chinese (China) (https://app.transifex.com/python-doc/teams/5390/zh_CN/)\n"
@@ -10924,26 +10924,20 @@ msgstr "整数字符串转换长度限制"
 
 #: ../../builtins/stdtypes.rst:6991
 msgid ""
-"CPython has a global limit for converting between :class:`int` and "
+"Python has a global limit for converting between :class:`int` and "
 ":class:`str` to mitigate denial of service attacks. This limit *only* "
 "applies to decimal or other non-power-of-two number bases. Hexadecimal, "
-"octal, and binary conversions are unlimited. The limit can be configured."
+"octal, and binary conversions are unlimited. The limit :ref:`can be "
+"configured <configuring-the-intlen-limit>`."
 msgstr ""
-"CPython 对于 :class:`int` 和 :class:`str` 之间的转换有一个全局限制以缓解拒绝服务攻击。此限制 *仅会* "
-"作用于十进制或其他以非二的乘方为基数的数字。十六进制、八进制和二进制转换不受限制。该限制可以被配置。"
 
-#: ../../builtins/stdtypes.rst:6996
+#: ../../builtins/stdtypes.rst:6998
 msgid ""
 "The :class:`int` type in CPython is an arbitrary length number stored in "
-"binary form (commonly known as a \"bignum\"). There exists no algorithm that"
-" can convert a string to a binary integer or a binary integer to a string in"
-" linear time, *unless* the base is a power of 2. Even the best known "
-"algorithms for base 10 have sub-quadratic complexity. Converting a large "
-"value such as ``int('1' * 500_000)`` can take over a second on a fast CPU."
+"binary form (commonly known as a \"bignum\").  CPython's algorithms can't "
+"convert a string to a binary integer or a binary integer to a string in "
+"quasilinear time, *unless* the base is a power of 2."
 msgstr ""
-":class:`int` 类型在 CPython 中是存储为二进制形式的任意长度的数字（通常称为“大数字”）。 "
-"不存在可在线性时间内将一个字符串转换为二进制整数或将一个二进制整数转换为字符串的算法，*除非* 基数为 2 的乘方。对于基数为 10 "
-"来说已知最好的算法也有亚二次方复杂度。转换一个大数值如 ``int('1' * 500_000)`` 在快速的 CPU 上也会花费一秒以上的时间。"
 
 #: ../../builtins/stdtypes.rst:7003
 msgid ""
@@ -10971,7 +10965,7 @@ msgstr "当一个操作会超出限制时，将引发 :exc:`ValueError`:"
 #: ../../builtins/stdtypes.rst:7014
 msgid ""
 ">>> import sys\n"
-">>> sys.set_int_max_str_digits(4300)  # Illustrative, this is the default.\n"
+">>> sys.set_int_max_str_digits(4300)  # Illustrative, the default for CPython.\n"
 ">>> _ = int('2' * 5432)\n"
 "Traceback (most recent call last):\n"
 "...\n"
@@ -10988,25 +10982,8 @@ msgid ""
 "7144\n"
 ">>> assert int(hex(i_squared), base=16) == i*i  # Hexadecimal is unlimited."
 msgstr ""
-">>> import sys\n"
-">>> sys.set_int_max_str_digits(4300)  # 含义如名称所示，这是默认值。\n"
-">>> _ = int('2' * 5432)\n"
-"Traceback (most recent call last):\n"
-"...\n"
-"ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5432 digits; use sys.set_int_max_str_digits() to increase the limit\n"
-">>> i = int('2' * 4300)\n"
-">>> len(str(i))\n"
-"4300\n"
-">>> i_squared = i*i\n"
-">>> len(str(i_squared))\n"
-"Traceback (most recent call last):\n"
-"...\n"
-"ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\n"
-">>> len(hex(i_squared))\n"
-"7144\n"
-">>> assert int(hex(i_squared), base=16) == i*i  # 十六进制数没有限制。"
 
-#: ../../builtins/stdtypes.rst:7034
+#: ../../builtins/stdtypes.rst:7036
 msgid ""
 "The default limit is 4300 digits as provided in "
 ":data:`sys.int_info.default_max_str_digits <sys.int_info>`. The lowest limit"
@@ -11017,55 +10994,33 @@ msgstr ""
 " 最低限制可被配置为 640 位即 :data:`sys.int_info.str_digits_check_threshold "
 "<sys.int_info>`."
 
-#: ../../builtins/stdtypes.rst:7039
-msgid "Verification:"
-msgstr "验证："
-
-#: ../../builtins/stdtypes.rst:7041
-msgid ""
-">>> import sys\n"
-">>> assert sys.int_info.default_max_str_digits == 4300, sys.int_info\n"
-">>> assert sys.int_info.str_digits_check_threshold == 640, sys.int_info\n"
-">>> msg = int('578966293710682886880994035146873798396722250538762761564'\n"
-"...           '9252925514383915483333812743580549779436104706260696366600'\n"
-"...           '571186405732').to_bytes(53, 'big')\n"
-"..."
-msgstr ""
-">>> import sys\n"
-">>> assert sys.int_info.default_max_str_digits == 4300, sys.int_info\n"
-">>> assert sys.int_info.str_digits_check_threshold == 640, sys.int_info\n"
-">>> msg = int('578966293710682886880994035146873798396722250538762761564'\n"
-"...           '9252925514383915483333812743580549779436104706260696366600'\n"
-"...           '571186405732').to_bytes(53, 'big')\n"
-"..."
-
-#: ../../builtins/stdtypes.rst:7054
+#: ../../builtins/stdtypes.rst:7044
 msgid "Affected APIs"
 msgstr "受影响的 API"
 
-#: ../../builtins/stdtypes.rst:7056
+#: ../../builtins/stdtypes.rst:7046
 msgid ""
 "The limitation only applies to potentially slow conversions between "
 ":class:`int` and :class:`str` or :class:`bytes`:"
 msgstr "此限制仅会作用于 :class:`int` 和 :class:`str` 和 :class:`bytes` 之间存在速度变慢可能的转换："
 
-#: ../../builtins/stdtypes.rst:7059
+#: ../../builtins/stdtypes.rst:7049
 msgid "``int(string)`` with default base 10."
 msgstr "``int(string)`` 默认以 10 为基数。"
 
-#: ../../builtins/stdtypes.rst:7060
+#: ../../builtins/stdtypes.rst:7050
 msgid "``int(string, base)`` for all bases that are not a power of 2."
 msgstr "``int(string, base)`` 用于所有不为 2 的乘方的基数。"
 
-#: ../../builtins/stdtypes.rst:7061
+#: ../../builtins/stdtypes.rst:7051
 msgid "``str(integer)``."
 msgstr "``str(integer)``."
 
-#: ../../builtins/stdtypes.rst:7062
+#: ../../builtins/stdtypes.rst:7052
 msgid "``repr(integer)``."
 msgstr "``repr(integer)``."
 
-#: ../../builtins/stdtypes.rst:7063
+#: ../../builtins/stdtypes.rst:7053
 msgid ""
 "any other string conversion to base 10, for example ``f\"{integer}\"``, "
 "``\"{}\".format(integer)``, or ``b\"%d\" % integer``."
@@ -11073,45 +11028,51 @@ msgstr ""
 "任何其他字符串转换都以 10 为基数，例如 ``f\"{integer}\"``, ``\"{}\".format(integer)`` 或 "
 "``b\"%d\" % integer``。"
 
-#: ../../builtins/stdtypes.rst:7066
+#: ../../builtins/stdtypes.rst:7055
+msgid ""
+":func:`exec`, :func:`eval` and :func:`compile`, where it limits the length "
+"of decimal integer literals."
+msgstr ""
+
+#: ../../builtins/stdtypes.rst:7058
 msgid "The limitations do not apply to functions with a linear algorithm:"
 msgstr "此限制不会作用于使用线性算法的函数："
 
-#: ../../builtins/stdtypes.rst:7068
+#: ../../builtins/stdtypes.rst:7060
 msgid "``int(string, base)`` with base 2, 4, 8, 16, or 32."
 msgstr "``int(string, base)`` 中 base 可以为 2, 4, 8, 16 或 32。"
 
-#: ../../builtins/stdtypes.rst:7069
+#: ../../builtins/stdtypes.rst:7061
 msgid ":func:`int.from_bytes` and :func:`int.to_bytes`."
 msgstr ":func:`int.from_bytes` 和 :func:`int.to_bytes`。"
 
-#: ../../builtins/stdtypes.rst:7070
+#: ../../builtins/stdtypes.rst:7062
 msgid ":func:`hex`, :func:`oct`, :func:`bin`."
 msgstr ":func:`hex`, :func:`oct`, :func:`bin`."
 
-#: ../../builtins/stdtypes.rst:7071
+#: ../../builtins/stdtypes.rst:7063
 msgid ":ref:`formatspec` for hex, octal, and binary numbers."
 msgstr ":ref:`formatspec` 用于十六进制、八进制和二进制数。"
 
-#: ../../builtins/stdtypes.rst:7072
+#: ../../builtins/stdtypes.rst:7064
 msgid ":class:`str` to :class:`float`."
 msgstr ":class:`str` 至 :class:`float`。"
 
-#: ../../builtins/stdtypes.rst:7073
+#: ../../builtins/stdtypes.rst:7065
 msgid ":class:`str` to :class:`decimal.Decimal`."
 msgstr ":class:`str` 至 :class:`decimal.Decimal`。"
 
-#: ../../builtins/stdtypes.rst:7076
+#: ../../builtins/stdtypes.rst:7070
 msgid "Configuring the limit"
 msgstr "配置限制值"
 
-#: ../../builtins/stdtypes.rst:7078
+#: ../../builtins/stdtypes.rst:7072
 msgid ""
 "Before Python starts up you can use an environment variable or an "
 "interpreter command line flag to configure the limit:"
 msgstr "在 Python 启动之前你可以使用环境变量或解释器命令行旗标来配置限制值："
 
-#: ../../builtins/stdtypes.rst:7081
+#: ../../builtins/stdtypes.rst:7075
 msgid ""
 ":envvar:`PYTHONINTMAXSTRDIGITS`, e.g. ``PYTHONINTMAXSTRDIGITS=640 python3`` "
 "to set the limit to 640 or ``PYTHONINTMAXSTRDIGITS=0 python3`` to disable "
@@ -11120,7 +11081,7 @@ msgstr ""
 ":envvar:`PYTHONINTMAXSTRDIGITS`，例如 ``PYTHONINTMAXSTRDIGITS=640 python3`` "
 "是将限制设为 640 而 ``PYTHONINTMAXSTRDIGITS=0 python3`` 是禁用此限制。"
 
-#: ../../builtins/stdtypes.rst:7084
+#: ../../builtins/stdtypes.rst:7078
 msgid ""
 ":option:`-X int_max_str_digits <-X>`, e.g. ``python3 -X "
 "int_max_str_digits=640``"
@@ -11128,7 +11089,7 @@ msgstr ""
 ":option:`-X int_max_str_digits <-X>`，例如 ``python3 -X "
 "int_max_str_digits=640``"
 
-#: ../../builtins/stdtypes.rst:7086
+#: ../../builtins/stdtypes.rst:7080
 msgid ""
 ":data:`sys.flags.int_max_str_digits` contains the value of "
 ":envvar:`PYTHONINTMAXSTRDIGITS` or :option:`-X int_max_str_digits <-X>`. If "
@@ -11141,13 +11102,13 @@ msgstr ""
 "选项优先。值为 *-1* 表示两者均未设置，因此会在初始化时使用 :data:`sys.int_info.default_max_str_digits`"
 " 的值。"
 
-#: ../../builtins/stdtypes.rst:7092
+#: ../../builtins/stdtypes.rst:7086
 msgid ""
 "From code, you can inspect the current limit and set a new one using these "
 ":mod:`sys` APIs:"
 msgstr "从代码中，你可以检查当前的限制并使用这些 :mod:`sys` API 来设置新值："
 
-#: ../../builtins/stdtypes.rst:7095
+#: ../../builtins/stdtypes.rst:7089
 msgid ""
 ":func:`sys.get_int_max_str_digits` and :func:`sys.set_int_max_str_digits` "
 "are a getter and setter for the interpreter-wide limit. Subinterpreters have"
@@ -11156,19 +11117,19 @@ msgstr ""
 ":func:`sys.get_int_max_str_digits` 和 :func:`sys.set_int_max_str_digits` "
 "是解释器级限制的读取器和设置器。子解释器具有它们自己的限制。"
 
-#: ../../builtins/stdtypes.rst:7099
+#: ../../builtins/stdtypes.rst:7093
 msgid ""
 "Information about the default and minimum can be found in "
 ":data:`sys.int_info`:"
 msgstr "有关默认值和最小值的信息可在 :data:`sys.int_info` 中找到："
 
-#: ../../builtins/stdtypes.rst:7101
+#: ../../builtins/stdtypes.rst:7095
 msgid ""
 ":data:`sys.int_info.default_max_str_digits <sys.int_info>` is the compiled-"
 "in default limit."
 msgstr ":data:`sys.int_info.default_max_str_digits <sys.int_info>` 是已编译的默认限制。"
 
-#: ../../builtins/stdtypes.rst:7103
+#: ../../builtins/stdtypes.rst:7097
 msgid ""
 ":data:`sys.int_info.str_digits_check_threshold <sys.int_info>` is the lowest"
 " accepted value for the limit (other than 0 which disables it)."
@@ -11176,7 +11137,7 @@ msgstr ""
 ":data:`sys.int_info.str_digits_check_threshold <sys.int_info>` "
 "是该限制可接受的最低值（禁用该限制的 0 除外）。"
 
-#: ../../builtins/stdtypes.rst:7110
+#: ../../builtins/stdtypes.rst:7104
 msgid ""
 "Setting a low limit *can* lead to problems. While rare, code exists that "
 "contains integer constants in decimal in their source that exceed the "
@@ -11192,7 +11153,7 @@ msgstr ""
 "只要对于某个代码还不存在已更新的 ``.pyc`` 就会发生。一种在包含此类大数值常量的源代码中绕过该问题的办法是将它们转换为不受限制的 ``0x`` "
 "十六进制形式。"
 
-#: ../../builtins/stdtypes.rst:7119
+#: ../../builtins/stdtypes.rst:7113
 msgid ""
 "Test your application thoroughly if you use a low limit. Ensure your tests "
 "run with the limit set early via the environment or flag so that it applies "
@@ -11202,11 +11163,11 @@ msgstr ""
 "如果你使用了较低的限制则请要彻底地测试你的应用程序。确保你的测试通过环境变量或旗标尽早设置该限制来运行以便在启动期间甚至是在可能唤起 Python 来将"
 " ``.py`` 源文件预编译为 ``.pyc`` 文件的任何安装步骤其间应用该限制。"
 
-#: ../../builtins/stdtypes.rst:7125
+#: ../../builtins/stdtypes.rst:7119
 msgid "Recommended configuration"
 msgstr "推荐配置"
 
-#: ../../builtins/stdtypes.rst:7127
+#: ../../builtins/stdtypes.rst:7121
 msgid ""
 "The default :data:`sys.int_info.default_max_str_digits` is expected to be "
 "reasonable for most applications. If your application requires a different "
@@ -11217,11 +11178,11 @@ msgstr ""
 "如果你的应用程序需要不同的限制值，请使用不预设 Python 版本的代码从你的主入口点进行设置，因为这些 API 是在 3.12 "
 "之前的版本所发布的安全补丁中添加的。"
 
-#: ../../builtins/stdtypes.rst:7132
+#: ../../builtins/stdtypes.rst:7126
 msgid "Example::"
 msgstr "示例::"
 
-#: ../../builtins/stdtypes.rst:7134
+#: ../../builtins/stdtypes.rst:7128
 msgid ""
 ">>> import sys\n"
 ">>> if hasattr(sys, \"set_int_max_str_digits\"):\n"
@@ -11243,31 +11204,31 @@ msgstr ""
 "...     elif current_limit < lower_bound:\n"
 "...         sys.set_int_max_str_digits(lower_bound)"
 
-#: ../../builtins/stdtypes.rst:7144
+#: ../../builtins/stdtypes.rst:7138
 msgid "If you need to disable it entirely, set it to ``0``."
 msgstr "如果你需要完全禁用它，请将其设为 ``0``。"
 
-#: ../../builtins/stdtypes.rst:7148
+#: ../../builtins/stdtypes.rst:7142
 msgid "Footnotes"
 msgstr "脚注"
 
-#: ../../builtins/stdtypes.rst:7149
+#: ../../builtins/stdtypes.rst:7143
 msgid ""
 "Additional information on these special methods may be found in the Python "
 "Reference Manual (:ref:`customization`)."
 msgstr "有关这些特殊方法的额外信息可参看 Python 参考指南 (:ref:`customization`)。"
 
-#: ../../builtins/stdtypes.rst:7152
+#: ../../builtins/stdtypes.rst:7146
 msgid ""
 "As a consequence, the list ``[1, 2]`` is considered equal to ``[1.0, 2.0]``,"
 " and similarly for tuples."
 msgstr "作为结果，列表 ``[1, 2]`` 与 ``[1.0, 2.0]`` 是相等的，元组的情况也类似。"
 
-#: ../../builtins/stdtypes.rst:7155
+#: ../../builtins/stdtypes.rst:7149
 msgid "They must have since the parser can't tell the type of the operands."
 msgstr "必须如此，因为解析器无法判断操作数的类型。"
 
-#: ../../builtins/stdtypes.rst:7157
+#: ../../builtins/stdtypes.rst:7151
 msgid ""
 "Cased characters are those with general category property being one of "
 "\"Lu\" (Letter, uppercase), \"Ll\" (Letter, lowercase), or \"Lt\" (Letter, "
@@ -11276,7 +11237,7 @@ msgstr ""
 "区分大小写的字符是指所属一般类别属性为 \"Lu\" (Letter, uppercase), \"Ll\" (Letter, lowercase) 或"
 " \"Lt\" (Letter, titlecase) 之一的字符。"
 
-#: ../../builtins/stdtypes.rst:7160
+#: ../../builtins/stdtypes.rst:7154
 msgid ""
 "To format only a tuple you should therefore provide a singleton tuple whose "
 "only element is the tuple to be formatted."
