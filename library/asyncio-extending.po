@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Python 3.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-29 19:20+0000\n"
+"POT-Creation-Date: 2026-12-29 21:00+0000\n"
 "PO-Revision-Date: 2025-09-16 00:00+0000\n"
 "Last-Translator: 99 <wh2099@pm.me>, 2026\n"
 "Language-Team: Chinese (China) (https://app.transifex.com/python-doc/teams/5390/zh_CN/)\n"
@@ -28,145 +28,292 @@ msgstr "扩展"
 
 #: ../../library/asyncio-extending.rst:8
 msgid ""
-"The main direction for :mod:`asyncio` extending is writing custom *event "
-"loop* classes. Asyncio has helpers that could be used to simplify this task."
-msgstr ":mod:`asyncio` 扩展的主要方向是编写自定义的 *事件循环* 类。asyncio 具有可以被用来简化此任务的辅助工具。"
-
-#: ../../library/asyncio-extending.rst:13
-msgid ""
-"Third-parties should reuse existing asyncio code with caution, a new Python "
-"version is free to break backward compatibility in the *internal* part of "
-"the API."
+"asyncio can be extended by writing custom event loops, and by writing custom"
+" future and task implementations which work with the event loops of asyncio."
+" This page describes the helpers which asyncio provides for these purposes."
 msgstr ""
 
-#: ../../library/asyncio-extending.rst:21
+#: ../../library/asyncio-extending.rst:15
+msgid ""
+"It is important to understand that the APIs described on this page are "
+"*internal* APIs of asyncio. They are documented only for the authors of "
+"third-party event loops and task implementations, and they should not be "
+"used by application code."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:20
+msgid ""
+"Since these APIs are internal, they are not covered by the backwards "
+"compatibility policy (:pep:`387`) and can change or be removed in a new "
+"Python version without a deprecation period. Third-party code which relies "
+"on them should be tested against every new Python version."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:30
 msgid "Writing a custom event loop"
 msgstr ""
 
-#: ../../library/asyncio-extending.rst:23
+#: ../../library/asyncio-extending.rst:32
 msgid ""
-":class:`asyncio.AbstractEventLoop` declares very many methods. See "
-":ref:`asyncio-event-loop-methods` for the full list. Implementing them all "
-"from scratch is a tedious job."
+":class:`asyncio.AbstractEventLoop` declares a large number of methods, see "
+":ref:`asyncio-event-loop-methods` for the full list, and implementing all of"
+" them from scratch is a lot of work. An event loop can get the "
+"implementation of many of them by inheriting from "
+":class:`asyncio.BaseEventLoop`. In turn, the subclass has to implement a "
+"number of *private* methods which are declared but not implemented in "
+":class:`asyncio.BaseEventLoop`."
 msgstr ""
 
-#: ../../library/asyncio-extending.rst:27
+#: ../../library/asyncio-extending.rst:40
 msgid ""
-"A loop can get many common methods implementation for free by inheriting "
-"from :class:`asyncio.BaseEventLoop`."
-msgstr "一个事件循环可以通过从 :class:`asyncio.BaseEventLoop` 继承来自动地获得许多常用方法的实现。"
-
-#: ../../library/asyncio-extending.rst:30
-msgid ""
-"In turn, the successor should implement a bunch of *private* methods "
-"declared but not implemented in :class:`asyncio.BaseEventLoop`."
-msgstr "相应地，继承者应当实现多个在 :class:`asyncio.BaseEventLoop` 中已声明但未实现的 *私有* 方法。"
-
-#: ../../library/asyncio-extending.rst:33
-msgid ""
-"For example, ``loop.create_connection()`` checks arguments, resolves DNS "
-"addresses, and calls ``loop._make_socket_transport()`` that should be "
-"implemented by inherited class. The ``_make_socket_transport()`` method is "
-"not documented and is considered as an *internal* API."
+"For example, :meth:`loop.create_connection` checks its arguments, resolves "
+"the address and then calls ``_make_socket_transport()``, which the subclass "
+"has to implement."
 msgstr ""
-"例如，``loop.create_connection()`` 会检查参数，解析 DNS 地址，并调用应当由派生类来实现的 "
-"``loop._make_socket_transport()``。``_make_socket_transport()`` 方法未被写入文档并被视为 "
-"*内部* API。"
 
-#: ../../library/asyncio-extending.rst:41
+#: ../../library/asyncio-extending.rst:44
+msgid ""
+"Since these methods are private, their names, signatures and the way they "
+"are called by :class:`asyncio.BaseEventLoop` are implementation details of "
+"asyncio, which can change in a new Python version."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:48
+msgid ""
+"A subclass of :class:`asyncio.BaseEventLoop` should implement the following "
+"private methods:"
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:54
+msgid ""
+"Create and return a transport for the connected socket *sock* which uses "
+"*protocol*. It is called by methods such as :meth:`loop.create_connection`."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:58
+msgid ""
+"If *waiter* is not ``None``, it is a future whose result should be set to "
+"``None`` once the transport is ready, that is after "
+":meth:`protocol.connection_made() <BaseProtocol.connection_made>` has been "
+"called. *extra* is a dictionary of the information returned by "
+":meth:`BaseTransport.get_extra_info`, *server* is the :class:`Server` the "
+"connection belongs to, and *context* is the :class:`contextvars.Context` in "
+"which the protocol callbacks should be called."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:73
+msgid ""
+"Create and return a TLS transport on top of the connected socket *rawsock*. "
+"It is called instead of :meth:`_make_socket_transport` when the connection "
+"uses TLS. The other arguments have the same meaning as in "
+":meth:`_make_socket_transport` and :meth:`loop.create_connection`."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:81
+msgid ""
+"Create and return a datagram transport for the socket *sock*, where "
+"*address* is the remote address if there is one. It is called by "
+":meth:`loop.create_datagram_endpoint`."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:88
+msgid ""
+"Create and return a transport for the read or write end of a pipe. They are "
+"called by :meth:`loop.connect_read_pipe` and "
+":meth:`loop.connect_write_pipe`."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:96
+msgid ""
+"Start a subprocess and return a transport for it. It is called by "
+":meth:`loop.subprocess_exec` and :meth:`loop.subprocess_shell`."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:101
+msgid ""
+"Wake up the event loop if it is blocked waiting for events. It is called by "
+":meth:`loop.call_soon_threadsafe`, so it can be called from another thread "
+"or from a signal handler."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:107
+msgid ""
+"Process the events which are ready. In each iteration, "
+":class:`asyncio.BaseEventLoop` calls ``self._selector.select(timeout)`` and "
+"passes the returned value to this method. Hence a subclass should also set "
+"the ``_selector`` attribute to an object with a ``select(timeout)`` method, "
+"which waits for events for at most *timeout* seconds, or without a time "
+"limit if *timeout* is ``None``."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:114
+msgid ""
+"The following private methods are optional. By default they raise "
+":exc:`SendfileNotAvailableError`, in which case :meth:`loop.sock_sendfile` "
+"and :meth:`loop.sendfile` fall back to reading and sending the file in "
+"chunks, unless their *fallback* argument is false:"
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:123
+msgid ""
+"Send *file* over the socket *sock* or the transport *transp* using a "
+"platform-specific system call, and return the number of bytes sent."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:126
+msgid ""
+"Since :func:`asyncio.get_running_loop` relies on the running event loop "
+"being set for the current thread, an event loop which does not inherit from "
+":class:`asyncio.BaseEventLoop` should call the following function when it "
+"starts and stops running. :class:`asyncio.BaseEventLoop` does this in "
+":meth:`loop.run_forever`."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:134
+msgid ""
+"Set *loop* as the running event loop of the current thread, or reset it if "
+"*loop* is ``None``. This is what makes :func:`asyncio.get_running_loop` "
+"return the event loop."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:140
+msgid ""
+"Return the running event loop of the current thread, or ``None`` if there is"
+" none. Unlike :func:`asyncio.get_running_loop`, it does not raise an "
+"exception."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:147
+msgid "Future-compatible objects"
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:149
+msgid ""
+"A third-party future implementation which does not inherit from "
+":class:`asyncio.Future` should define the following private attribute, so "
+"that it is accepted by :func:`asyncio.isfuture` and can be awaited on by "
+"tasks:"
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:155
+msgid ""
+"The presence of this attribute, with a value other than ``None``, marks a "
+"class as compatible with :class:`asyncio.Future`."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:158
+msgid ""
+"The ``__await__()`` method of the future should set it to ``True`` before "
+"yielding the future, and the task which receives the future resets it to "
+"``False``. This allows the task to tell a correct ``await future`` apart "
+"from an incorrect ``yield future``."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:165
 msgid "Future and Task private constructors"
 msgstr "Future 和 Task 私有构造器"
 
-#: ../../library/asyncio-extending.rst:43
+#: ../../library/asyncio-extending.rst:167
 msgid ""
-":class:`asyncio.Future` and :class:`asyncio.Task` should be never created "
-"directly, please use corresponding :meth:`loop.create_future` and "
-":meth:`loop.create_task`, or :func:`asyncio.create_task` factories instead."
+"A :class:`asyncio.Future` or :class:`asyncio.Task` should never be created "
+"directly, and :meth:`loop.create_future`, :meth:`loop.create_task` or "
+":func:`asyncio.create_task` should be used instead."
 msgstr ""
-":class:`asyncio.Future` 和 :class:`asyncio.Task` 不应该被直接实例化，请使用对应的 "
-":meth:`loop.create_future`, :meth:`loop.create_task` 或 "
-":func:`asyncio.create_task` 工厂函数。"
 
-#: ../../library/asyncio-extending.rst:47
+#: ../../library/asyncio-extending.rst:172
 msgid ""
-"However, third-party *event loops* may *reuse* built-in future and task "
-"implementations for the sake of getting a complex and highly optimized code "
-"for free."
-msgstr "但是，第三方 *事件循环* 可能会 *重用* 内置的 Future 和 Task 实现以自动获得复杂且高度优化的代码。"
+"However, a third-party event loop can reuse the built-in future and task "
+"implementations, which are complex and highly optimized. For this purpose "
+"the following *private* constructors are documented. They are internal APIs "
+"and their signatures can change in a new Python version:"
+msgstr ""
 
-#: ../../library/asyncio-extending.rst:50
-msgid "For this purpose the following, *private* constructors are listed:"
-msgstr "出于这个目的，下面列出了相应的 *私有* 构造器："
-
-#: ../../library/asyncio-extending.rst:54
+#: ../../library/asyncio-extending.rst:179
 msgid "Create a built-in future instance."
 msgstr "创建一个内置的 Future 实例。"
 
-#: ../../library/asyncio-extending.rst:56
+#: ../../library/asyncio-extending.rst:181
 msgid "*loop* is an optional event loop instance."
 msgstr "*loop* 是一个可选的事件循环实例。"
 
-#: ../../library/asyncio-extending.rst:60
+#: ../../library/asyncio-extending.rst:185
 msgid "Create a built-in task instance."
 msgstr "创建一个内置的 Task 实例。"
 
-#: ../../library/asyncio-extending.rst:62
+#: ../../library/asyncio-extending.rst:187
 msgid ""
 "*loop* is an optional event loop instance. The rest of arguments are "
 "described in :meth:`loop.create_task` description."
 msgstr "*loop* 是一个可选的事件循环实例。其余参数会在 :meth:`loop.create_task` 说明中加以描述。"
 
-#: ../../library/asyncio-extending.rst:67
+#: ../../library/asyncio-extending.rst:192
 msgid "*context* argument is added."
 msgstr "添加了 *context* 参数。"
 
-#: ../../library/asyncio-extending.rst:72
+#: ../../library/asyncio-extending.rst:196
+msgid "*eager_start* argument is added."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:201
 msgid "Task lifetime support"
 msgstr "Task 生命周期支持"
 
-#: ../../library/asyncio-extending.rst:74
+#: ../../library/asyncio-extending.rst:203
 msgid ""
-"A third party task implementation should call the following functions to "
-"keep a task visible by :func:`asyncio.all_tasks` and "
-":func:`asyncio.current_task`:"
+"A third-party task implementation should call the following functions to "
+"keep its tasks visible to :func:`asyncio.all_tasks` and "
+":func:`asyncio.current_task`. These functions are internal APIs, as "
+"indicated by the leading underscore in their names, and they are only meant "
+"to be called by task implementations:"
 msgstr ""
-"第三方任务实现应当调用下列函数以使任务对 :func:`asyncio.all_tasks` 和 "
-":func:`asyncio.current_task` 可见："
 
-#: ../../library/asyncio-extending.rst:79
-msgid "Register a new *task* as managed by *asyncio*."
-msgstr "注册一个新的 *task* 并由 *asyncio* 管理。"
-
-#: ../../library/asyncio-extending.rst:81
-msgid "Call the function from a task constructor."
-msgstr "在任务构造器中调用此函数。"
-
-#: ../../library/asyncio-extending.rst:85
-msgid "Unregister a *task* from *asyncio* internal structures."
-msgstr "从 *asyncio* 内部结构中注销 *task*。"
-
-#: ../../library/asyncio-extending.rst:87
-msgid "The function should be called when a task is about to finish."
-msgstr "此函数应当在任务将要结束时被调用。"
-
-#: ../../library/asyncio-extending.rst:91
-msgid "Switch the current task to the *task* argument."
-msgstr "将当前任务切换为 *task* 参数。"
-
-#: ../../library/asyncio-extending.rst:93
+#: ../../library/asyncio-extending.rst:211
 msgid ""
-"Call the function just before executing a portion of embedded *coroutine* "
-"(:meth:`coroutine.send` or :meth:`coroutine.throw`)."
+"These functions are not thread-safe. They should only be called from the "
+"thread which runs the event loop of the task, and they should not be called "
+"for the same task from multiple threads."
 msgstr ""
-"在执行嵌入的 *coroutine* (:meth:`coroutine.send` 或 :meth:`coroutine.throw`) "
-"的一部分之前调用此函数。"
 
-#: ../../library/asyncio-extending.rst:98
-msgid "Switch the current task back from *task* to ``None``."
-msgstr "将当前任务从 *task* 切换回 ``None``。"
+#: ../../library/asyncio-extending.rst:217
+msgid "Register *task* as a task managed by asyncio."
+msgstr ""
 
-#: ../../library/asyncio-extending.rst:100
+#: ../../library/asyncio-extending.rst:219
+msgid "It should be called from the constructor of the task."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:223
+msgid "Unregister *task* from the internal structures of asyncio."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:225
+msgid "It should be called when the task is about to finish."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:229
+msgid "Set *task* as the current task of *loop*."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:231
+msgid ""
+"It should be called just before running a step of the coroutine using "
+":meth:`coroutine.send` or :meth:`coroutine.throw`."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:236
+msgid "Reset the current task of *loop* from *task* back to ``None``."
+msgstr ""
+
+#: ../../library/asyncio-extending.rst:238
 msgid ""
 "Call the function just after :meth:`coroutine.send` or "
 ":meth:`coroutine.throw` execution."
 msgstr "在 :meth:`coroutine.send` 或 :meth:`coroutine.throw` 执行之后调用此函数。"
+
+#: ../../library/asyncio-extending.rst:241
+msgid ""
+"To be visible in the :ref:`async call graph <asyncio-graph>`, a third party "
+"task implementation should also call :func:`future_add_to_awaited_by` and "
+":func:`future_discard_from_awaited_by` when it starts and stops waiting on a"
+" future."
+msgstr ""
